@@ -4,6 +4,16 @@ A lightweight extensible nginx docker image, suitable for development or product
 ## Usage
 This image offers relatively no useful functionality on its own, but serves well as the base of other images. For an example how we extend this image, please see [unb-libraries/docker-nginx-php](https://github.com/unb-libraries/docker-nginx-php).
 
+## Running behind a reverse proxy
+Behind a reverse proxy, nginx sees the proxy's address as the client. Two environment variables restore the client address in `$remote_addr`, the access and error logs, `allow`/`deny` rules and the `REMOTE_ADDR` passed to FastCGI:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `NGINX_REAL_IP_FROM` | empty | Proxies nginx trusts: addresses or CIDR ranges, separated by spaces or commas. Empty leaves nginx using the connection's address. |
+| `NGINX_REAL_IP_HEADER` | `X-Forwarded-For` | Request header that carries the client address. nginx takes the last address in it. |
+
+List only proxies that append the address they received the connection from to the header. A listed address that forwards the header unchanged lets any client choose its own address.
+
 ## Branches/Tags
 The only currently maintained branches are:
 
