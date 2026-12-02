@@ -20,7 +20,12 @@ ENV ROBOTS_TXT_APPEND=""
 
 COPY ./build /build
 
-RUN apk --no-cache add nginx && \
+# Site files on NFS belong to UID 100. Create nginx as 100:101 before the package does, so a
+# system user added upstream cannot shift it; the build fails if those IDs are taken.
+RUN addgroup -S -g 101 "$NGINX_RUN_GROUP" && \
+  adduser -S -D -H -u 100 -G "$NGINX_RUN_GROUP" -g nginx -h /var/lib/nginx -s /sbin/nologin "$NGINX_RUN_USER" && \
+  apk --no-cache add nginx && \
+  [ "$(id -u "$NGINX_RUN_USER"):$(id -g "$NGINX_RUN_USER")" = "100:101" ] && \
   mkdir -p "$NGINX_PID_DIR" && \
   chown "$NGINX_RUN_GROUP":"$NGINX_RUN_USER" "$NGINX_PID_DIR" && \
   mkdir -p "$APP_WEBROOT" && \
